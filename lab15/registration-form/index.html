@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Реєстрація користувача — ЛР 15</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Реєстрація користувача</h1>
+    <p class="subtitle">Заповніть форму для створення облікового запису</p>
+
+    <form id="registrationForm" novalidate>
+      <!-- Ім'я -->
+      <div class="form-group" data-field="name">
+        <label for="name">Ім'я <span class="required">*</span></label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          placeholder="Введіть ваше ім'я (мін. 2 символи)"
+          autocomplete="name"
+        />
+        <small class="error-message" id="nameError" aria-live="polite"></small>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group" data-field="email">
+        <label for="email">Email <span class="required">*</span></label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="name@example.com"
+          autocomplete="email"
+        />
+        <small class="error-message" id="emailError" aria-live="polite"></small>
+      </div>
+
+      <!-- Пароль -->
+      <div class="form-group" data-field="password">
+        <label for="password">Пароль <span class="required">*</span></label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Мінімум 6 символів"
+            autocomplete="new-password"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            id="togglePasswordBtn"
+            aria-label="Показати або приховати пароль"
+          >
+            Показати
+          </button>
+        </div>
+        <small class="error-message" id="passwordError" aria-live="polite"></small>
+      </div>
+
+      <!-- Підтвердження пароля -->
+      <div class="form-group" data-field="confirmPassword">
+        <label for="confirmPassword">
+          Підтвердження пароля <span class="required">*</span>
+        </label>
+        <input
+          type="password"
+          id="confirmPassword"
+          name="confirmPassword"
+          placeholder="Повторіть пароль"
+          autocomplete="new-password"
+        />
+        <small class="error-message" id="confirmPasswordError" aria-live="polite"></small>
+      </div>
+
+      <!-- Додаткові поля (за бажанням) -->
+      <div class="form-group">
+        <label for="eventType">Тип події</label>
+        <select id="eventType" name="eventType">
+          <option value="conference">Конференція</option>
+          <option value="workshop">Практичний воркшоп</option>
+          <option value="webinar">Вебінар</option>
+          <option value="meetup">Мітап</option>
+        </select>
+      </div>
+
+      <fieldset class="form-group fieldset-inline">
+        <legend>Формат участі</legend>
+        <label class="radio-label">
+          <input type="radio" name="format" value="online" checked />
+          Online
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="format" value="offline" />
+          Offline
+        </label>
+      </fieldset>
+
+      <div class="form-group">
+        <label for="about">Кілька слів про себе</label>
+        <textarea
+          id="about"
+          name="about"
+          rows="3"
+          placeholder="Розкажіть коротко про свій досвід або очікування..."
+        ></textarea>
+      </div>
+
+      <!-- Погодження з умовами -->
+      <div class="form-group checkbox-group" data-field="terms">
+        <label class="checkbox-label">
+          <input type="checkbox" id="terms" name="terms" />
+          <span>Я погоджуюся з умовами використання <span class="required">*</span></span>
+        </label>
+        <small class="error-message" id="termsError" aria-live="polite"></small>
+      </div>
+
+      <!-- Кнопки -->
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="submitBtn">Надіслати</button>
+        <button type="button" class="btn btn-secondary" id="clearBtn">Очистити</button>
+      </div>
+
+      <!-- Повідомлення про успішну валідацію -->
+      <div class="success-banner" id="successMessage" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
