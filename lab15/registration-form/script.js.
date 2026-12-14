@@ -1,0 +1,222 @@
+const form = document.getElementById("registrationForm");
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const confirmPasswordInput = document.getElementById("confirmPassword");
+const termsCheckbox = document.getElementById("terms");
+const clearBtn = document.getElementById("clearBtn");
+const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+const successMessage = document.getElementById("successMessage");
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function setFieldValid(inputOrCheckbox, errorElementId) {
+  const errorEl = document.getElementById(errorElementId);
+  const group = inputOrCheckbox.closest(".form-group");
+
+  if (group) {
+    group.classList.remove("is-invalid");
+    group.classList.add("is-valid");
+  }
+  if (errorEl) {
+    errorEl.textContent = "";
+  }
+}
+
+function setFieldInvalid(inputOrCheckbox, errorElementId, message) {
+  const errorEl = document.getElementById(errorElementId);
+  const group = inputOrCheckbox.closest(".form-group");
+
+  if (group) {
+    group.classList.remove("is-valid");
+    group.classList.add("is-invalid");
+  }
+  if (errorEl) {
+    errorEl.textContent = message;
+  }
+}
+
+function clearFieldState(inputOrCheckbox, errorElementId) {
+  const errorEl = document.getElementById(errorElementId);
+  const group = inputOrCheckbox.closest(".form-group");
+
+  if (group) {
+    group.classList.remove("is-valid", "is-invalid");
+  }
+  if (errorEl) {
+    errorEl.textContent = "";
+  }
+}
+
+function validateName() {
+  const value = nameInput.value.trim();
+  if (value.length === 0) {
+    setFieldInvalid(nameInput, "nameError", "Поле «Ім'я» є обов'язковим.");
+    return false;
+  }
+  if (value.length < 2) {
+    setFieldInvalid(nameInput, "nameError", "Ім'я повинно містити щонайменше 2 символи.");
+    return false;
+  }
+  setFieldValid(nameInput, "nameError");
+  return true;
+}
+
+function validateEmail() {
+  const value = emailInput.value.trim();
+  if (value.length === 0) {
+    setFieldInvalid(emailInput, "emailError", "Поле «Email» є обов'язковим.");
+    return false;
+  }
+  if (!emailRegex.test(value)) {
+    setFieldInvalid(emailInput, "emailError", "Введіть коректну адресу електронної пошти.");
+    return false;
+  }
+  setFieldValid(emailInput, "emailError");
+  return true;
+}
+
+function validatePassword() {
+  const value = passwordInput.value;
+  if (value.length === 0) {
+    setFieldInvalid(passwordInput, "passwordError", "Поле «Пароль» є обов'язковим.");
+    if (confirmPasswordInput.value.length > 0) {
+      validateConfirmPassword();
+    }
+    return false;
+  }
+  if (value.length < 6) {
+    setFieldInvalid(passwordInput, "passwordError", "Пароль повинен містити щонайменше 6 символів.");
+    if (confirmPasswordInput.value.length > 0) {
+      validateConfirmPassword();
+    }
+    return false;
+  }
+  setFieldValid(passwordInput, "passwordError");
+  if (confirmPasswordInput.value.length > 0) {
+    validateConfirmPassword();
+  }
+  return true;
+}
+
+function validateConfirmPassword() {
+  const passwordValue = passwordInput.value;
+  const confirmValue = confirmPasswordInput.value;
+
+  if (confirmValue.length === 0) {
+    setFieldInvalid(
+      confirmPasswordInput,
+      "confirmPasswordError",
+      "Підтвердьте пароль."
+    );
+    return false;
+  }
+  if (confirmValue !== passwordValue) {
+    setFieldInvalid(
+      confirmPasswordInput,
+      "confirmPasswordError",
+      "Паролі не збігаються."
+    );
+    return false;
+  }
+  setFieldValid(confirmPasswordInput, "confirmPasswordError");
+  return true;
+}
+
+function validateTerms() {
+  if (!termsCheckbox.checked) {
+    setFieldInvalid(
+      termsCheckbox,
+      "termsError",
+      "Необхідно погодитися з умовами використання."
+    );
+    return false;
+  }
+  setFieldValid(termsCheckbox, "termsError");
+  return true;
+}
+
+function hideSuccessMessage() {
+  successMessage.textContent = "";
+  successMessage.classList.remove("is-visible");
+}
+
+// 1. Подія input — перевірка під час введення
+nameInput.addEventListener("input", () => {
+  hideSuccessMessage();
+  validateName();
+});
+
+emailInput.addEventListener("input", () => {
+  hideSuccessMessage();
+  validateEmail();
+});
+
+passwordInput.addEventListener("input", () => {
+  hideSuccessMessage();
+  validatePassword();
+});
+
+confirmPasswordInput.addEventListener("input", () => {
+  hideSuccessMessage();
+  validateConfirmPassword();
+});
+
+termsCheckbox.addEventListener("change", () => {
+  hideSuccessMessage();
+  validateTerms();
+});
+
+// 2. Подія blur — перевірка після втрати фокуса
+nameInput.addEventListener("blur", validateName);
+emailInput.addEventListener("blur", validateEmail);
+passwordInput.addEventListener("blur", validatePassword);
+confirmPasswordInput.addEventListener("blur", validateConfirmPassword);
+
+// 3. Подія click — показати/приховати пароль та очистити форму
+togglePasswordBtn.addEventListener("click", () => {
+  const isPassword = passwordInput.type === "password";
+  passwordInput.type = isPassword ? "text" : "password";
+  confirmPasswordInput.type = isPassword ? "text" : "password";
+  togglePasswordBtn.textContent = isPassword ? "Приховати" : "Показати";
+});
+
+clearBtn.addEventListener("click", () => {
+  form.reset();
+  passwordInput.type = "password";
+  confirmPasswordInput.type = "password";
+  togglePasswordBtn.textContent = "Показати";
+
+  clearFieldState(nameInput, "nameError");
+  clearFieldState(emailInput, "emailError");
+  clearFieldState(passwordInput, "passwordError");
+  clearFieldState(confirmPasswordInput, "confirmPasswordError");
+  clearFieldState(termsCheckbox, "termsError");
+  hideSuccessMessage();
+});
+
+// 4. Подія submit — перевірка всіх полів перед надсиланням
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const isNameValid = validateName();
+  const isEmailValid = validateEmail();
+  const isPasswordValid = validatePassword();
+  const isConfirmValid = validateConfirmPassword();
+  const isTermsValid = validateTerms();
+
+  const allValid =
+    isNameValid &&
+    isEmailValid &&
+    isPasswordValid &&
+    isConfirmValid &&
+    isTermsValid;
+
+  if (!allValid) {
+    hideSuccessMessage();
+    return;
+  }
+
+  successMessage.textContent = "Форму успішно заповнено!";
+  successMessage.classList.add("is-visible");
+});
